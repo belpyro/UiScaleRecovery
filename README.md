@@ -1,193 +1,189 @@
 # UI Scale Recovery 1.1.0 — KSP 1.12.5
 
-Отдельный мод для повторного применения масштаба интерфейса после переключения
-входа монитора, потери фокуса и смены разрешения. Harmony не требуется.
+A standalone mod that reapplies UI scale after switching monitor inputs, losing
+focus or changing resolution. Harmony is not required.
 
-Версия 1.1 исправляет выявленный в реальной игре сброс видеорежима: переход
-с выбранных 2560×1440 на 3840×2160 при неизменном UI_SCALE = 1.1.
-Теперь сначала восстанавливается выбранное в KSP разрешение, затем масштаб UI.
+Version 1.1 fixes a video-mode reset observed in the real game: the selected
+2560×1440 resolution changed to 3840×2160 while UI_SCALE remained 1.1. The mod
+now restores the resolution selected in KSP before reapplying UI scale.
 
-## Использование
+## Usage
 
-- **Ctrl+Alt+U** — вернуть выбранный видеорежим и применить масштаб интерфейса.
-- Кнопка с монитором и стрелками в штатной панели модов выполняет то же действие.
-- Автоматическое восстановление включено по умолчанию. После событий дисплея,
-  возврата фокуса, возобновления приложения или загрузки сцены мод ждёт 0,75 с
-  и выполняет три прохода: через 0,75, 1,5 и 3 с от последнего события.
-- Раз в 0,5 с проверяются полноэкранное разрешение, масштаб восьми основных слоёв KSP, панели приложений,
-  кэш контроллера и размер ортографической камеры интерфейса. Это обнаруживает
-  сброс даже без уведомления о смене разрешения или фокуса.
-- Время ожидания не зависит от игровой паузы и ускорения времени.
+- **Ctrl+Alt+U** restores the selected video mode and reapplies UI scale.
+- The monitor-and-arrows button on the stock application launcher does the same.
+- Automatic recovery is enabled by default. After display events, focus changes,
+  application resume or scene loading, the mod waits 0.75 seconds and performs
+  three passes: 0.75, 1.5 and 3 seconds after the last event.
+- Every 0.5 seconds, it checks fullscreen resolution, the scale of the eight main
+  KSP layers and application launcher, the controller cache and UI camera
+  orthographic size. This detects resets even without resolution/focus events.
+- Timing is independent of game pause and time warp.
 
-Мод берёт значения из текущих `GameSettings.UI_SCALE`, `UI_SCALE_APPS`,
-`SCREEN_RESOLUTION_WIDTH`, `SCREEN_RESOLUTION_HEIGHT`, `FULLSCREEN`.
-Он возвращает выбранное в настройках разрешение и полноэкранный режим.
-Автоматическая проверка видеорежима действует, если в KSP выбран полноэкранный
-режим; изменение размеров обычного окна сохраняется. Ручной запуск восстанавливает
-и оконный режим, если именно он выбран в настройках.
-Мод не записывает `settings.cfg` игры, не меняет сохранения или
-индивидуальные настройки навбола, стейджинга и других элементов.
-Самостоятельные окна модов со своим масштабированием не обрабатываются.
+The mod uses the current `GameSettings.UI_SCALE`, `UI_SCALE_APPS`,
+`SCREEN_RESOLUTION_WIDTH`, `SCREEN_RESOLUTION_HEIGHT` and `FULLSCREEN` values.
+It restores the resolution and fullscreen mode selected in the game settings.
+Automatic video-mode checks apply when KSP is configured for fullscreen; ordinary
+window resizing is preserved. Manual recovery also restores windowed mode if
+that is what the settings specify. The mod does not write the game's
+`settings.cfg`, change saves, or alter individual navball, staging or other UI
+settings. Independent mod windows with their own scaling are not handled.
 
-Настройки: `GameData/UiScaleRecovery/PluginData/settings.cfg`.
-`automaticRecovery = False` оставляет только ручной запуск.
-`restoreResolution = False` отключает восстановление видеорежима, оставляя
-восстановление масштаба. Если ключ отсутствует в конфиге версии 1.0, используется
-значение True. Повторная установка сохраняет существующий конфиг.
-`hotkeyEnabled`, `hotkey` (имя Unity `KeyCode`), `requireControl`, `requireAlt`,
-`requireShift` задают сочетание клавиш. Настройки читаются при запуске игры.
-Ручной запуск через кнопку работает и при отключённой горячей клавише.
-Сообщения интерфейса локализованы на русский и английский, диагностика в
-`KSP.log` помечена `[UiScaleRecovery]`.
+Settings: `GameData/UiScaleRecovery/PluginData/settings.cfg`.
+`automaticRecovery = False` leaves only manual recovery.
+`restoreResolution = False` disables video-mode restoration while retaining scale
+recovery. If the key is absent from a version 1.0 configuration, it defaults to
+True. Reinstallation preserves existing settings. `hotkeyEnabled`, `hotkey`
+(a Unity `KeyCode` name), `requireControl`, `requireAlt` and `requireShift` define
+the shortcut. Settings are read at game startup. The manual button works even
+when the hotkey is disabled. UI messages are localized in English and Russian;
+`KSP.log` diagnostics use the `[UiScaleRecovery]` prefix.
 
-## Причина и решение
+## Cause and solution
 
-**Данные реальной сессии 30 ноября 2026:** мост подтвердил запущенную KSP 1.12.5,
-сцену SPACECENTER, сохранение Training_Game и загруженный UiScaleRecovery 1.0.0.0.
-В `KSP.log` в 10:51:10 разрешение ещё 2560×1440. С 10:51:33, после
-`trigger=ScreenChanged`, оно стало 3840×2160. Масштаб основного Canvas до каждого
-вызова и целевой масштаб оставались 1.1. Ручные вызовы в 10:51:40–10:51:51
-не меняли разрешение. В `settings.cfg` по-прежнему выбраны 2560×1440, FULLSCREEN=True.
-Выдержка сохранена в `diagnostics/20261130-resolution-drift.json`.
+**Evidence from the real session on November 30, 2026:** the bridge confirmed
+KSP 1.12.5 running in SPACECENTER, the Training_Game save, and UiScaleRecovery
+1.0.0.0 loaded. At 10:51:10, `KSP.log` still reported 2560×1440. From 10:51:33,
+after `trigger=ScreenChanged`, the resolution was 3840×2160. The main Canvas
+scale before each call and the target scale both remained 1.1. Manual calls from
+10:51:40 to 10:51:51 did not change resolution. The game `settings.cfg` still
+selected 2560×1440 and FULLSCREEN=True. The excerpt is saved in
+`diagnostics/20261130-resolution-drift.json`.
 
-Первоначальная гипотеза о сбросе Canvas до 1.0 не подтвердилась в этой сессии.
-При переходе 1440p → 2160p элементы той же пиксельной высоты занимают 2/3 прежней
-доли экрана. Первая версия повторно выставляла 110%, поэтому видимый размер
-не восстанавливался. Ошибка кэша ниже существует в коде KSP, но сама по себе
-не объясняет наблюдаемый сбой.
+The initial hypothesis that Canvas scale reset to 1.0 was not supported by this
+session. At 2160p, elements with the same pixel height occupy 2/3 of the screen
+fraction they occupied at 1440p. The first version reapplied 110%, so it did not
+restore the apparent size. The cache issue described below exists in KSP code,
+but alone does not explain the observed failure.
 
-В 1.1 `Screen.SetResolution()` вызывается с текущими настройками KSP, тем же
-способом, который используется внутри `GameSettings.ApplySettings()`.
-Мод не переустанавливает остальные настройки графики, физики и звука.
-Переход разрешения асинхронный: результат проверяется в последующих кадрах.
-До подтверждения видеорежима сообщение об успешном восстановлении не показывается.
-При отказе драйвера выполняется максимум три запроса с интервалом не менее двух
-секунд. После исчерпания попыток новый запрос возможен вручную, при смене
-целевых настроек либо после подтверждённого возврата правильного режима.
-События фокуса от собственного переключения режима не сбрасывают счётчик.
+In 1.1, `Screen.SetResolution()` is called using the current KSP settings, in the
+same way as `GameSettings.ApplySettings()`. Other graphics, physics and audio
+settings are not reapplied. Resolution changes are asynchronous, so the result
+is checked in later frames. No success message is shown until the video mode is
+confirmed. If the driver rejects the request, at most three requests are made,
+at least two seconds apart. After those attempts, a new request is allowed
+manually, when target settings change, or after the correct mode is confirmed
+again. Focus events caused by the mod's own mode change do not reset the counter.
 
-Проверено по IL установленной `KSP_x64_Data/Managed/Assembly-CSharp.dll`, KSP 1.12.5:
+Verified from the installed KSP 1.12.5
+`KSP_x64_Data/Managed/Assembly-CSharp.dll` IL:
 
-1. `KSP.UI.UIMasterController.SetScale(float)` сравнивает аргумент с публичным
-   полем `uiScale`. При равенстве пропускается обновление восьми основных
-   `Canvas.scaleFactor`. Для панели приложений есть отдельная ветка проверки.
-2. `UIMasterController.Update()` каждый кадр вызывает `SetScale(uiScale)`.
-   Поэтому сброшенные значения Canvas не восстанавливаются, если кэш сохранился.
-3. `CheckScreenResolution()` отправляет `onScreenResolutionModified` лишь при
-   изменении ширины или высоты. Возврат к тому же видеорежиму не гарантирует
-   событие. При этом Unity сообщает о фокусе отдельно от смены разрешения.
-4. `SetupCameraAndScale()` выставляет `uiCamera.orthographicSize = Screen.height / 2`
-   при создании контроллера; в обычном Update вне редактора Unity эта настройка
-   не повторяется.
+1. `KSP.UI.UIMasterController.SetScale(float)` compares its argument with the
+   public `uiScale` field. If equal, it skips updating the eight main
+   `Canvas.scaleFactor` values. The application launcher has a separate check.
+2. `UIMasterController.Update()` calls `SetScale(uiScale)` every frame. Reset
+   Canvas values are therefore not restored if the cache survives.
+3. `CheckScreenResolution()` sends `onScreenResolutionModified` only when width
+   or height changes. Returning to the same video mode does not guarantee an
+   event. Unity reports focus separately from resolution changes.
+4. `SetupCameraAndScale()` sets `uiCamera.orthographicSize = Screen.height / 2`
+   when creating the controller; normal Update outside the Unity editor does
+   not repeat this setup.
 
-Первичный инициатор смены видеорежима — Unity, драйвер или Windows — по этому
-логу не установлен. Подтверждён результат: реальное разрешение отличается от
-выбранного в KSP. Значения 1.1 и 2560×1440 не зашиты в мод.
+The log does not establish whether Unity, the driver or Windows initiated the
+mode change. The confirmed result is that actual resolution differs from the
+KSP setting. Neither 1.1 nor 2560×1440 is hardcoded in the mod.
 
-Восстановление временно обнуляет только кэш `uiScale` и вызывает штатный
-`SetScale()` с текущим значением настройки. Все девять штатных слоёв получают
-свой масштаб, панель приложений — с множителем `UI_SCALE_APPS`.
-При наличии включённого `CanvasScaler` в режиме `ConstantPixelSize` его настройка
-синхронизируется, чтобы следующий Update не вернул старое значение.
-Мод повторяет штатную настройку ортографической камеры и принудительно обновляет
-Canvas. Задержки и периодическая проверка учитывают поздний сброс после возврата
-монитора. Существующий обработчик в DirectQuickStart можно оставить: он применяет
-те же значения и не заменяет ручной запуск и периодическую проверку этого мода.
+Recovery temporarily clears only the `uiScale` cache and calls stock `SetScale()`
+with the current setting. All nine stock layers receive their appropriate scale;
+the application launcher also receives the `UI_SCALE_APPS` multiplier. If an
+enabled `CanvasScaler` uses `ConstantPixelSize`, its setting is synchronized so
+the next Update cannot restore the old value. The mod repeats the stock
+orthographic-camera setup and forces a Canvas update. Delays and periodic checks
+account for late resets after the monitor returns. The existing DirectQuickStart
+handler can remain installed: it applies the same values and does not replace
+this mod's manual recovery or periodic checks.
 
-Документация Unity: [OnApplicationFocus](https://docs.unity3d.com/2019.4/Documentation/ScriptReference/MonoBehaviour.OnApplicationFocus.html),
+Unity documentation: [OnApplicationFocus](https://docs.unity3d.com/2019.4/Documentation/ScriptReference/MonoBehaviour.OnApplicationFocus.html),
 [Canvas Scaler](https://docs.unity3d.com/2019.4/Documentation/Manual/script-CanvasScaler.html).
-Применение видеорежима: [Screen.SetResolution](https://docs.unity3d.com/2019.4/Documentation/ScriptReference/Screen.SetResolution.html).
+Video-mode application: [Screen.SetResolution](https://docs.unity3d.com/2019.4/Documentation/ScriptReference/Screen.SetResolution.html).
 
-## Сборка и установка
+## Building and installation
 
-Нужны Mono (`mcs`, `mono`), Python 3 и собственная установка KSP 1.12.5.
+Requirements: Mono (`mcs`, `mono`), Python 3 and your own KSP 1.12.5 installation.
 
 ```sh
 python3 build.py --ksp-root /path/to/KSP --install
 ```
 
-Скрипт запускает регрессионные проверки настоящего исходного кода мода с
-тестовыми заменами Unity/KSP, затем компилирует DLL с настоящими API установленной
-игры и проверками компилятора `-warnaserror`.
-Пакет: `dist/GameData/UiScaleRecovery`.
-При переустановке сохраняется пользовательский конфиг, заменяемые файлы
-копируются в `install-backups`; SHA-256 установленных файлов проверяются.
-Игровые DLL не распространяются.
+The script runs regression checks against the actual mod source with Unity/KSP
+test substitutes, then compiles the DLL against the installed game's real API
+with `-warnaserror`. Package: `dist/GameData/UiScaleRecovery`. Reinstallation
+preserves user configuration, backs up replaced files into `install-backups`
+and checks installed-file SHA-256 hashes. Game DLLs are not distributed.
 
-После установки новой DLL нужен **один перезапуск KSP**, чтобы загрузить мод.
-Дальше восстановление выполняется без перезапуска.
-Удаление: убрать `GameData/UiScaleRecovery`.
+After installing a new DLL, **restart KSP once** to load the mod. Recovery then
+works without restarting. To uninstall, remove `GameData/UiScaleRecovery`.
 
-## Проверка на игровом ПК
+## Checks on the gaming PC
 
-1. Убедиться в наличии `[UiScaleRecovery] Initialized` в свежем `KSP.log`.
-2. В космическом центре, редакторе и полёте переключить вход монитора и вернуться.
-   Должны вернуться выбранное разрешение и масштаб. В логе `screen` и
-   `configured` должны совпадать; запрос восстановления имеет метку
+1. Confirm `[UiScaleRecovery] Initialized` appears in a fresh `KSP.log`.
+2. In the Space Center, editor and flight, switch the monitor input away and
+   back. The selected resolution and scale should return. Log fields `screen`
+   and `configured` should match; recovery requests are marked
    `Requesting configured video mode`.
-3. Нажать Ctrl+Alt+U и кнопку мода; должно появиться сообщение о восстановлении.
-   Повторить на игровой паузе.
-4. Если сбой сохранится, найти записи `[UiScaleRecovery] Reapplied UI scale`:
-   они содержат исходный и целевой масштаб, фактическое и выбранное разрешение,
-   полноэкранный режим, причину и номер прохода.
-   Отдельно указать, какие окна остались неправильного размера.
+3. Press Ctrl+Alt+U and the mod button; a recovery message should appear.
+   Repeat while the game is paused.
+4. If the issue persists, find `[UiScaleRecovery] Reapplied UI scale` entries:
+   they include the original and target scale, actual and selected resolution,
+   fullscreen mode, trigger and pass number. Also identify which windows still
+   have the wrong size.
 
-Физическое переключение входа монитора и отрисовка в работающей Windows-игре
-не покрываются стендовыми тестами; их необходимо проверить на игровом ПК.
+Physical monitor-input switching and rendering in a running Windows game are
+not covered by the test harness; check them on the gaming PC.
 
-## Пакет релиза и метаданные CKAN
+## Release packages and CKAN metadata
 
-`release.json` задаёт версию 1.1.0, совместимость с KSP 1.12.5, зависимости
-и точный список файлов пакета. После успешной сборки автоматически запускается
-`scripts/package.py`. Результат:
+`release.json` defines version 1.1.0, KSP 1.12.5 compatibility, dependencies
+and the exact list of packaged files. A successful build automatically runs
+`scripts/package.py`. Its outputs are:
 
 - `dist/UiScaleRecovery-1.1.0.zip`
 - `dist/UiScaleRecovery-1.1.0.zip.sha256`
 - `dist/UiScaleRecovery-1.1.0.ckan`
 - `dist/UiScaleRecovery.version`
 
-CKAN устанавливает только каталог `GameData/UiScaleRecovery` из ZIP. В него входят
-собственные DLL, ресурсы, файл версии, README и лицензия MIT. Библиотеки игры
-и сторонних модов, рабочие настройки, сохранения и резервные копии исключены.
-`NetKAN/UiScaleRecovery.netkan` подготовлен для GitHub Releases; наличие этого
-файла само по себе не добавляет мод в общий каталог CKAN. Ссылки метаданных
-рассчитаны на тег `v1.1.0` и станут доступны после публикации релиза.
+CKAN installs only `GameData/UiScaleRecovery` from the ZIP. It contains this mod's DLLs,
+resources, version file, README and MIT license. Game and third-party mod
+libraries, working settings, saves and backups are excluded.
+`NetKAN/UiScaleRecovery.netkan` is prepared for GitHub Releases; its presence alone
+does not add the mod to the public CKAN catalog. Metadata URLs use the
+`v1.1.0` release tag and are available once that release is published.
 
-После изменения `release.json` обновите исходные метаданные перед сборкой:
+After changing `release.json`, synchronize source metadata before building:
 
 ```sh
 python3 scripts/package.py --sync-metadata
 ```
 
-Рабочий `PluginData/settings.cfg` не входит в пакет, чтобы обновления CKAN
-не заменяли пользовательские настройки. Для ручной настройки скопируйте
-`PluginData/settings.example.cfg` в `PluginData/settings.cfg` и отредактируйте копию.
+The working `PluginData/settings.cfg` is excluded so CKAN updates do not replace
+user settings. For manual configuration, copy `PluginData/settings.example.cfg`
+to `PluginData/settings.cfg` and edit the copy.
 
 ## CI/CD
 
-`.github/workflows/ci.yml` запускается при push, pull request и вручную.
-Среда — GitHub-hosted Ubuntu 24.04, Python 3.12 и Mono/.NET Framework 4.8.
-Официальные Actions закреплены по проверенным SHA коммитов. Публичные API
-KSP, зависимости модов и схемы CKAN закреплены по SHA-256 в `ci.json`.
-Приватные DLL игры и персональный токен для сборки не требуются.
+`.github/workflows/ci.yml` runs on pushes, pull requests and manual workflow
+runs. It uses GitHub-hosted Ubuntu 24.04, Python 3.12 and Mono/.NET Framework
+4.8 references. Official Actions are pinned to verified commit SHAs. Public KSP
+API archives, mod dependencies and CKAN schemas are pinned by SHA-256 in `ci.json`.
+No private game DLLs or personal access token are required for the build.
 
-Для локального повторения установите Mono (`mcs`, `mono`, `monodis`) и выполните:
+To run the same pipeline locally, install Mono (`mcs`, `mono`, `monodis`) and run:
 
 ```sh
 python3 -m pip install -r requirements-ci.txt
 python3 scripts/ci.py check
 ```
 
-Пайплайн заново создаёт `dist/`, запускает доступные без настоящей игры
-проверки, валидирует метаданные и состав ZIP, записывает `dist/ci-report.json`.
-В отчёте отдельно перечислены интеграционные проверки, требующие настоящих
-KSP/Unity. Артефакт Actions содержит ZIP, SHA-256, `.ckan`, `.version` и отчёт.
+The pipeline recreates `dist/`, runs checks that do not require a live game,
+validates metadata and ZIP contents, and writes `dist/ci-report.json`. The report
+separately lists integration checks that require real KSP/Unity. The Actions
+artifact contains the ZIP, SHA-256 file, `.ckan`, `.version` and report.
 
-Для выпуска обновите версию в `release.json` и атрибутах сборки, выполните
-`python3 scripts/package.py --sync-metadata`, сохраните изменения коммитом
-и отправьте соответствующий тег `vX.Y.Z`. Тег должен точно совпадать с версией
-в манифесте. Публикация разрешена только после успешной сборки по push тега
-в соответствующий репозиторий `belpyro`; PR, форки и ручная проверка не публикуют
-релиз. Сначала создаётся draft, затем проверяются хеши всех загруженных файлов,
-и только после этого релиз становится публичным. Повторный запуск может
-восстановить draft, но не заменяет файлы существующего публичного релиза.
+To release, update `release.json` and assembly versions, synchronize metadata
+with `python3 scripts/package.py --sync-metadata`, commit the changes and push
+a matching `vX.Y.Z` tag. The tag must exactly match the manifest version.
+Publication requires a successful build triggered by a tag push to this mod's
+`belpyro` repository; PRs, forks and manual checks do not publish releases.
+A draft is created first, all uploaded file hashes are checked, and only then
+is the release made public. Retries may repair a draft but never replace files
+in an existing public release.
