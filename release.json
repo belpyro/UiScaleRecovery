@@ -1,0 +1,27 @@
+{
+  "identifier": "UiScaleRecovery",
+  "name": "UI Scale Recovery",
+  "version": "1.1.0",
+  "author": "belpyro",
+  "license": "MIT",
+  "ksp_version": "1.12.5",
+  "abstract": "Restore the selected display mode and stock UI scale after display or focus changes.",
+  "description": "Restore the selected display mode and stock UI scale after display or focus changes. Tested with KSP 1.12.5.",
+  "tags": [
+    "plugin",
+    "convenience"
+  ],
+  "plugins": [
+    "UiScaleRecovery.dll"
+  ],
+  "resources": [
+    "Localization/en-us.cfg",
+    "Localization/ru.cfg",
+    "PluginData/settings.example.cfg",
+    "UiScaleRecovery.version"
+  ],
+  "documents": [
+    "README.md",
+    "LICENSE"
+  ]
+}

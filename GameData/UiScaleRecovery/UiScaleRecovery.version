@@ -1,0 +1,15 @@
+{
+  "NAME": "UI Scale Recovery",
+  "URL": "https://github.com/belpyro/UiScaleRecovery/releases/latest/download/UiScaleRecovery.version",
+  "DOWNLOAD": "https://github.com/belpyro/UiScaleRecovery/releases/latest",
+  "VERSION": {
+    "MAJOR": 1,
+    "MINOR": 1,
+    "PATCH": 0
+  },
+  "KSP_VERSION": {
+    "MAJOR": 1,
+    "MINOR": 12,
+    "PATCH": 5
+  }
+}
